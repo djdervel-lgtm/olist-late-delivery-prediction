@@ -24,7 +24,7 @@ The central aim is not simply to maximise predictive performance, but to examine
 
 Information about an order becomes progressively available during fulfilment.
 
-An earlier prediction provides more time to intervene but has less information available. A later prediction may be more accurate because additional information is known, but the opportunity to act is reduced.
+An earlier prediction provides more time to intervene but has less information available. A later prediction can use additional information, but the opportunity to act is reduced.
 
 The project therefore treats prediction timing as part of the modelling problem rather than evaluating a single model at one point in the process.
 
@@ -76,7 +76,7 @@ Predictors are restricted according to when the underlying information would rea
 The three modelling stages use the same development and evaluation populations while changing the information available to each model.
 
 | Prediction Stage | Point in Fulfilment | Predictors |
-|---|---|---:|
+| --- | --- | ---: |
 | Stage 1 | Order placement | 11 |
 | Stage 2 | Order approval | 15 |
 | Stage 3 | Carrier handover | 16 |
@@ -94,7 +94,7 @@ This allows changes in performance to be interpreted as changes associated with 
 
 The modelling process includes:
 
-1. majority-class baseline
+1. a majority-class baseline
 2. logistic regression
 3. Random Forest comparison
 4. validation-led model and threshold decisions
@@ -102,12 +102,11 @@ The modelling process includes:
 
 The workflow uses preprocessing pipelines for numerical and categorical features.
 
-Because late deliveries form the minority class, evaluation does not rely on overall accuracy alone.
+Because late deliveries are the minority class, evaluation does not rely on overall accuracy alone.
 
-Measures include:
+Evaluation includes:
 
-- precision
-- recall
+- precision and recall at selected thresholds
 - F1 score
 - balanced accuracy
 - ROC-AUC
@@ -119,13 +118,17 @@ Measures include:
 
 ## Key Findings
 
-### Prediction changes across fulfilment
+### Stage 1: Order placement
 
-**Stage 1** provides weaker but genuinely early warning.
+Stage 1 provides weaker but genuinely early warning, when there is more opportunity to intervene.
 
-**Stage 2** requires additional elapsed time without materially improving discrimination.
+### Stage 2: Order approval
 
-**Stage 3** provides the strongest prediction, but the order has already progressed to carrier handover.
+Stage 2 requires additional elapsed time without materially improving discrimination.
+
+### Stage 3: Carrier handover
+
+Stage 3 provides the strongest prediction, but the order has already progressed to carrier handover.
 
 The results therefore show that the operationally most useful prediction point cannot be selected from predictive performance alone.
 
@@ -133,10 +136,10 @@ The results therefore show that the operationally most useful prediction point c
 
 ## Decision Threshold
 
-For the final Stage 3 logistic-regression evaluation, a validation-selected threshold of **0.55** produced:
+For the final Stage 3 logistic-regression evaluation, a validation-selected threshold of **0.55** generated:
 
 | Outcome | Test Result |
-|---|---:|
+| --- | ---: |
 | Alerts generated | 1,241 |
 | Late deliveries identified | 358 |
 | False-positive alerts | 883 |
@@ -146,6 +149,89 @@ For the final Stage 3 logistic-regression evaluation, a validation-selected thre
 
 The corresponding confusion matrix is:
 
-```text
-[[16701, 883],
- [  661, 358]]
+`[[16701, 883], [661, 358]]`
+
+The threshold is used as an **analytical evaluation rule rather than a deployment recommendation**.
+
+Operational deployment would require information about intervention cost, alert-handling capacity and the relative consequences of false-positive and false-negative decisions.
+
+---
+
+## Main Conclusion
+
+> **There is no universally best prediction stage.**
+
+Stage 3 provides the strongest predictive performance, but prediction occurs later in fulfilment.
+
+Stage 1 provides less discrimination but creates an earlier opportunity for intervention.
+
+A practical implementation would therefore need to determine whether the additional predictive performance available later in fulfilment outweighs the reduced time available to act.
+
+---
+
+## Limitations
+
+The historical dataset does not establish:
+
+- the cost of intervening on an alert
+- operational alert-handling capacity
+- the relative consequences of false-positive and false-negative decisions
+- whether acting on a prediction would actually improve delivery outcomes
+
+Predictive performance should therefore not be interpreted as demonstrated operational impact.
+
+---
+
+## Future Work
+
+Potential extensions include:
+
+- expanding-window temporal cross-validation
+- probability calibration
+- geographical performance assessment
+- fairness assessment
+- prospective evaluation on newly arriving orders
+- monitoring target prevalence and predictor distributions
+- monitoring alert volumes
+- monitoring model performance through time
+
+Predictions should support human decision-making rather than automatically attributing responsibility or imposing adverse action on customers or sellers.
+
+---
+
+## Technologies
+
+- Python
+- pandas
+- NumPy
+- scikit-learn
+- Matplotlib
+- Seaborn
+- Jupyter Notebook
+
+---
+
+## Repository Contents
+
+The repository currently contains:
+
+- `README.md` — project documentation
+- `M5_Olist_Delivery_Prediction.ipynb` — complete analysis notebook
+
+Additional rendered documentation and project figures can be added as the repository develops.
+
+---
+
+## Notebook
+
+The complete technical analysis is available in:
+
+**`M5_Olist_Delivery_Prediction.ipynb`**
+
+The notebook contains the full data-preparation, feature-engineering, quality-assurance, exploratory-analysis, modelling, validation and evaluation workflow.
+
+---
+
+## Portfolio
+
+A concise visual case study of the project is available through the **DJDervel Data Science Portfolio**.
